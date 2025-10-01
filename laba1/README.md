@@ -25,8 +25,10 @@ python main.py <метод> <путь_к_изображению> [-o путь_д
 
 - `edges` — обнаружение границ (оператор Кэнни)
 - `corners` — обнаружение углов (алгоритм Харриса)
-- `circles` — обнаружение окружностей (преобразование Хафа)
-
+- `rgb_to_grayscale` - преобразование RGB-изображение в оттенки серого
+- `gamma_correction` - изменение яркости изображения 
+- `convolution` - применение свертки к изображению
+  
 ### Примеры
 
 #### Обнаружение границ
@@ -45,6 +47,24 @@ python main.py corners input.jpg -o corners_result.png
 
 ```
 python main.py circles input.jpg
+```
+
+#### Преобразование RGB-изображение в оттенки серого 
+
+```
+python main.py rgb_to_grayscale input.jpg
+```
+
+#### Изменение яркости изображения 
+
+```
+python main.py gamma_correction input.jpg
+```
+
+#### Применение свертки к изображению
+
+```
+python main.py convolution input.jpg
 ```
 
 Если параметр `-o` не указан, результат сохраняется в файл `<имя_входного_файла>_result.png`.
@@ -66,4 +86,3 @@ python main.py -h
 ## Требования
 
 - Python 3.7+
-- OpenCV (`opencv-python`)
