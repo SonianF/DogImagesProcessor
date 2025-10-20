@@ -47,7 +47,9 @@ def main() -> None:
             "circles",
             "rgb_to_grayscale",
             "gamma_correction",
-            "convolution"
+            "convolution",
+            "edges_cv",
+            "corners_cv"
         ],
         help="Метод обработки: edges, corners, circles, rgb_to_grayscale",
     )
@@ -73,8 +75,12 @@ def main() -> None:
     # Выбор метода
     if args.method == "edges":
         result = processor.edge_detection(image)
+    elif args.method == "edges_cv":
+        result = processor.edge_detection_cv(image)
     elif args.method == "corners":
         result = processor.corner_detection(image)
+    elif args.method == "corners_cv":
+        result = processor.corner_detection_cv(image)
     elif args.method == "circles":
         result = processor.circle_detection(image)
     elif args.method == "rgb_to_grayscale":
@@ -83,10 +89,10 @@ def main() -> None:
         gamma = 0.4
         result = processor._gamma_correction(image, gamma)
     elif args.method == "convolution":
-        kernel =  np.array([
-            [1, 0, 0],
-            [0, 1, 0],
-            [0, 0, -0.3],
+        kernel = np.array([
+            [0.1, 0.1, 0.1],
+            [0.1, 0.1, 0.1],
+            [0.1, 0.1, 0.1]
         ])
         result = processor._convolution(image, kernel)
     else:

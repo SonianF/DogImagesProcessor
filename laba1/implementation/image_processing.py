@@ -74,7 +74,7 @@ class ImageProcessing(interfaces.IImageProcessing):
                 else:
                     region = padded_image[y:y + height, x:x + width, :]
                     result_image += kernel[y, x] * region
-        return result_image
+        return np.clip(result_image, 0, 255)
 
 
 
@@ -109,7 +109,7 @@ class ImageProcessing(interfaces.IImageProcessing):
             np.ndarray: Изображение после гамма-коррекции.
         """
         normalized_image = image / 255
-        corrected = np.power (normalized_image, gamma)
+        corrected = np.power(normalized_image, gamma)
         corrected = np.uint8(corrected * 255)
         return corrected
 
@@ -129,6 +129,23 @@ class ImageProcessing(interfaces.IImageProcessing):
         kernel = np.exp(-(np.power(xx, 2) + np.power(yy, 2) / (2. * np.power(sigma, 2))))
         return kernel / np.sum(kernel)
 
+    @staticmethod
+    def gauss_kernel(sigma: float = 1) -> np.ndarray:
+        """
+        Инициализация гауссовского ядра для подготовки изображения к выделению границ
+        (свертка с таким ядром дает сглаживание шумов)
+
+        Args:
+            sigma (float): значение параметра отклонения (по умолчанию 1)
+        Returns:
+            np.ndarray: Матрица гауссова ядра
+        """
+        kernel_size = 2 * int(3 * sigma) + 1
+        ax = np.arange(-kernel_size // 2 + 1, kernel_size // 2 + 1)
+        xx, yy = np.meshgrid(ax, ax)
+        kernel = np.exp(-(xx ** 2 + yy ** 2) / (2. * sigma ** 2))
+        return kernel / np.sum(kernel)
+
     def edge_detection(self, image: np.ndarray) -> np.ndarray:
         """
         Выполняет обнаружение границ на изображении.
@@ -143,6 +160,12 @@ class ImageProcessing(interfaces.IImageProcessing):
             raise ValueError("Недопустимая размерность изображения (ожидается цветное изображение).")
         gray = self._rgb_to_grayscale(image)
 
+        # создание Гауссового ядра
+        kernel = self.gauss_kernel()
+
+        # применение свертки с гауссовым ядром
+        convoluted = self._convolution(gray, kernel)
+
         sobel_kernel_x = np.array([
             [1, 0, -1],
             [2, 0, -2],
@@ -150,13 +173,33 @@ class ImageProcessing(interfaces.IImageProcessing):
         ])
 
         sobel_kernel_y = sobel_kernel_x.transpose()
-        sobel_x = self._convolution(gray, sobel_kernel_x)
-        sobel_y = self._convolution(gray, sobel_kernel_y)
+        sobel_x = self._convolution(convoluted, sobel_kernel_x)
+        sobel_y = self._convolution(convoluted, sobel_kernel_y)
 
-        gradient = np.sqrt(np.power(sobel_x, 2) + np.power(sobel_y, 2))
-        # gradient = gradient[gradient>0.4*np.max(gradient)]
+        gradient = np.sqrt(np.power(sobel_x, 2) + np.power(sobel_y, 2)).astype(np.float_)
 
-        return gradient
+        threshold = 0.22 * gradient.max()
+        binary_mask = (gradient > threshold).astype(np.uint8)
+        result = binary_mask * 255
+
+        return result
+
+    def edge_detection_cv(self, image: np.ndarray) -> np.ndarray:
+        """
+        Выполняет обнаружение границ на изображении.
+
+        Использует оператор Кэнни (cv2.Canny) для выделения границ.
+        Предварительно изображение преобразуется в оттенки серого.
+
+        Args:
+            image (np.ndarray): Входное изображение (RGB).
+
+        Returns:
+            np.ndarray: Одноканальное изображение с выделенными границами.
+        """
+        gray = self._rgb_to_grayscale(image)
+        edges = cv2.Canny(gray, 100, 200)
+        return edges
 
 
     def corner_detection(self, image: np.ndarray) -> np.ndarray:
@@ -202,6 +245,26 @@ class ImageProcessing(interfaces.IImageProcessing):
         result_image[np.where(r > threshold * np.max(r))] = [0, 0, 255]
         return result_image
 
+    def corner_detection_cv(self, image: np.ndarray) -> np.ndarray:
+        """
+        Выполняет обнаружение углов на изображении.
+
+        Использует алгоритм Харриса (cv2.cornerHarris) для поиска углов.
+        Углы выделяются красным цветом на копии исходного изображения.
+
+        Args:
+            image (np.ndarray): Входное изображение (RGB).
+
+        Returns:
+            np.ndarray: Изображение с выделенными углами (красные точки).
+        """
+        gray = self._rgb_to_grayscale(image)
+        gray = np.float32(gray)
+        dst = cv2.cornerHarris(gray, 2, 3, 0.04)
+        dst = cv2.dilate(dst, None)
+        result = image.copy()
+        result[dst > 0.01 * dst.max()] = [255, 0, 0]
+        return result
 
     def circle_detection(self, image: np.ndarray) -> np.ndarray:
         """
