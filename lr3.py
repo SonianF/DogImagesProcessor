@@ -2,10 +2,8 @@ import numpy as np
 import pandas as pd
 import time
 import os
-import scipy.stats as stats
 from matplotlib import pyplot as plt
 from scipy.stats import linregress
-from itertools import islice
 
 chunk_size = 100
 file_name = 'global_emissions.csv'
@@ -72,7 +70,6 @@ def find_emissions_per_person(fragment_generator, column_names=['Emissions.Produ
                 'Country.Population']
         yield fragment
 
-
 def sorted_countries_by_emissions(file_name, chunk_size):
     accumulated_stats = pd.DataFrame(columns=['Country.Name', 'sum', 'count'])
     csv_gen = read_csv(file_name, chunk_size)
@@ -87,13 +84,6 @@ def sorted_countries_by_emissions(file_name, chunk_size):
     countries = result_df.sort_values('average_emissions', ignore_index=True)
 
     return countries
-
-# sorted_countries_by_emissions(file_name, chunk_size)
-
-
-import pandas as pd
-import numpy as np
-
 
 def calculate_emissions_variance(fragment_generator, group='column_name', value=''):
     def sum_of_squares(series):
@@ -127,7 +117,6 @@ def sorted_by_spread_amount_emissions(file_name, chunk_size):
 
     return countries[['Country.Name', 'variance', 'std']]
 
-# sorted_by_spread_amount_emissions(file_name, chunk_size)
 
 def find_GDP(file_name, chunk_size):
     """Общие ВВП (GDP) и общие выбросы за период наблюдений """
@@ -210,6 +199,5 @@ def show_results():
         ax4.legend()
 
     plt.show()
-
 
 show_results()
