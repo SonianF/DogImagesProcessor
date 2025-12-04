@@ -1,0 +1,1 @@
+from .i_dog_image_process import IDogImageProcess
