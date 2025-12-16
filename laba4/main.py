@@ -9,7 +9,7 @@ from implementation.async_dog_image_process import DogImageProcess
 import cv2
 
 if __name__ == '__main__':
-    multiprocessing.freeze_support()  # Для Windows executables
+    # multiprocessing.freeze_support()  # Для Windows executables
     async def main():
         init(autoreset=True)  # инициализация colorama
 

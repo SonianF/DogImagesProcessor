@@ -89,6 +89,9 @@ class DogImageProcess:
                             image_bytes = await img_response.read()
                             image_array = np.frombuffer(image_bytes, dtype=np.uint8)
                             image = cv2.imdecode(image_array, cv2.IMREAD_COLOR)
+                            if image is None:
+                                print("Не удалось декодировать изображение: повреждённые или некорректные данные")
+                                return None
                             dog_image = DogImage(image_id, image_url, breed_name, image, label="original")
                             color = self.get_color_for_image_id(image_id)
                             print(color + f"Фото {image_id} получено:" + Style.RESET_ALL)
