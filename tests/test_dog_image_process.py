@@ -6,7 +6,7 @@ from asyncio import Queue
 from unittest.mock import MagicMock, AsyncMock, patch, ANY
 import numpy as np
 import aiohttp
-from dog_image_processor import DogImageProcess, DogImage
+from dogapp import DogImageProcess, DogImage
 
 
 class TestDogImageProcessAPI(unittest.TestCase):

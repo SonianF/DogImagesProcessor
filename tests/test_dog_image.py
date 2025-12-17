@@ -1,7 +1,7 @@
 import unittest
 import numpy as np
 import cv2
-from dog_image_processor import DogImage
+from dogapp import DogImage
 
 
 class TestDogImage(unittest.TestCase):
