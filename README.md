@@ -24,9 +24,10 @@ __all__ = ['CatImageRGB', 'CatImageGray', 'CatImageProcessor', 'setup_logging']
 ## Интересные особенности
 Сейчас у нас main.py лежит все папки catapp и запускается в терминале через ```python -m main ``` или ```python main.py```.
 | Команда  |Что происходит | 
-| ------------- |:------------------:|
+| ------------- |:------------------|
 | python main.py|Файл main.py запускается как скрипт. Его имя в sys.modules — __main__, и он не считается модулем пакета.|
 | python -m main|Python ищет модуль main в sys.path и запускает его как модуль. Имя в sys.modules — main. |
 
 Если мы перенесем main.py  и переименуем в ``__main__.py`` в пакет catapp, то сможем использовать модули из пакета catapp, обращаясь через относительные ссылки ```from catapp import CatImageProcessor, CatImageRGB, CatImageProcessor, setup_logging -> from . import CatImageProcessor, CatImageRGB, CatImageProcessor, setup_logging```  и выполнить запуск пакета как модуля через ```python -m catapp```.
+
 
